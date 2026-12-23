@@ -15,8 +15,11 @@ counts = map(
     ).split(),
 )
 
-if len(data) > 4096:
-    # Most counts are small, so cache each letter repeated up to 20 times;
+if len(data) > 2048:
+    # Cache build (~80us) pays off past ~1.5-2KB of input (measured on
+    # p1/p2 prefixes: cached join wins at 2048B, loses at 1536B), so the
+    # threshold sits at 2048 rather than higher. Most counts are small,
+    # so cache each letter repeated up to 20 times;
     # joining cached runs beats allocating a fresh bytes object per pair.
     # Indexing by the letter's byte value keeps the inner loop minimal.
     rep = [None] * 97 + [
